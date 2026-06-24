@@ -1,0 +1,165 @@
+erDiagram
+    ROL ||--o{ USUARIO : "posee"
+    ROL ||--o{ ROL_PERMISO : "contiene"
+    PERMISO ||--o{ ROL_PERMISO : "asignado_a"
+
+    USUARIO ||--|| ESTUDIANTE : "es (1 a 1)"
+    USUARIO ||--o{ ALERTA : "gestiona_como_consejero"
+    USUARIO ||--o{ CASO : "atiende_como_profesional"
+    USUARIO ||--o{ INTERVENCION : "realiza"
+    USUARIO ||--o{ LOG_AUDITORIA : "genera"
+    USUARIO ||--o{ SOLICITUD_APOYO : "tramita"
+
+    ESTUDIANTE ||--o{ INDICE_RIESGO : "genera_historial"
+    ESTUDIANTE ||--o{ DATOS_LMS : "registra_actividad"
+    ESTUDIANTE ||--|| DATOS_FINANCIEROS : "posee_estado"
+    ESTUDIANTE ||--o{ ENCUESTA_BIENESTAR : "responde"
+    ESTUDIANTE ||--o{ ALERTA : "recibe"
+    ESTUDIANTE ||--o{ CASO : "es_sujeto_de"
+    ESTUDIANTE ||--o{ CONSENTIMIENTO : "firma"
+    ESTUDIANTE ||--o{ SOLICITUD_APOYO : "solicita"
+
+    ALERTA ||--|| CASO : "deriva_en"
+    CASO ||--o{ INTERVENCION : "contiene"
+    INTERVENCION ||--o{ META_PLAN : "establece"
+    
+    ROL {
+        int id_rol PK
+        string nombre
+        text descripcion
+    }
+    PERMISO {
+        int id_permiso PK
+        string nombre
+        string recurso
+        string accion
+    }
+    ROL_PERMISO {
+        int id_rol PK
+        int id_permiso PK
+    }
+    USUARIO {
+        int id_usuario PK
+        int id_rol FK
+        string nombre
+        string correo UNIQUE
+        string contrasena_hash
+        boolean 2fa_activo
+        boolean activo
+        datetime fecha_creacion
+        datetime ultimo_acceso
+        string ultima_ip
+    }
+    ESTUDIANTE {
+        int id_estudiante PK
+        int id_usuario FK UNIQUE
+        string programa
+        int semestre
+        string estado_matricula
+        date fecha_ingreso
+    }
+    DATOS_LMS {
+        int id_lms PK
+        int id_estudiante FK
+        datetime fecha_hora_acceso
+        int duracion_sesion
+        json modulos_visitados
+        int entregas_actividades
+        int participacion_foros
+        decimal notas_parciales
+        decimal porcentaje_entregas
+    }
+    DATOS_FINANCIEROS {
+        int id_financiero PK
+        int id_estudiante FK UNIQUE
+        string estado_pago
+        string tipo_financiacion
+        decimal monto
+    }
+    ENCUESTA_BIENESTAR {
+        int id_encuesta PK
+        int id_estudiante FK
+        datetime fecha
+        int carga_trabajo
+        int motivacion
+        int situacion_economica
+        int conectividad
+        int apoyo_familiar
+        text sentimiento_analisis
+    }
+    INDICE_RIESGO {
+        int id_indice PK
+        int id_estudiante FK
+        datetime fecha_calculo
+        decimal valor
+        string nivel
+        string tendencia
+        json variables_influyentes
+    }
+    ALERTA {
+        int id_alerta PK
+        int id_estudiante FK
+        int id_consejero_asignado FK
+        datetime fecha_generacion
+        string nivel_riesgo
+        decimal indice_valor
+        json variables_criticas
+        string estado
+        datetime fecha_ultima_actividad
+        boolean escalado
+        datetime fecha_escalamiento
+    }
+    CASO {
+        int id_caso PK
+        int id_alerta FK
+        int id_coordinador FK
+        int id_profesional_asignado FK
+        string tipo_riesgo_predominante
+        datetime fecha_apertura
+        datetime fecha_cierre
+        string resultado
+    }
+    INTERVENCION {
+        int id_intervencion PK
+        int id_caso FK
+        int id_profesional FK
+        datetime fecha
+        int duracion
+        string modalidad
+        string tipo
+        text observaciones
+        text plan_mejora
+    }
+    META_PLAN {
+        int id_meta PK
+        int id_intervencion FK
+        text descripcion
+        date fecha_limite
+        string estado_cumplimiento
+        datetime fecha_actualizacion_auto
+    }
+    CONSENTIMIENTO {
+        int id_consent PK
+        int id_estudiante FK
+        string tipo
+        date fecha_firma
+        string version
+        boolean vigente
+    }
+    SOLICITUD_APOYO {
+        int id_solicitud PK
+        int id_estudiante FK
+        int id_usuario_tramitador FK
+        string tipo_apoyo
+        string estado_tramite
+        datetime fecha_solicitud
+    }
+    LOG_AUDITORIA {
+        int id_log PK
+        int id_usuario FK
+        string modulo
+        string accion
+        string ip
+        datetime fecha_hora
+        json detalles
+    }"Agrego diagrama MER de AVANZA"
