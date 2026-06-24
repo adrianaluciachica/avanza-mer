@@ -162,4 +162,4 @@ erDiagram
         string ip
         datetime fecha_hora
         json detalles
-    }"Agrego diagrama MER de AVANZA"
+    }
